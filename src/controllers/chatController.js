@@ -30,7 +30,37 @@ conversation.messages.push({
     role: "user",
     content: message
 });
-    const reply = await generateResponse(conversation.messages);
+
+const temperature = Number(req.body.temperature ?? 0.7);
+const maxTokens = Number(req.body.maxTokens ?? 500);
+
+if (
+    !Number.isFinite(temperature) ||
+    temperature < 0 ||
+    temperature > 2
+) {
+    return res.status(400).json({
+        error: "Temperature must be between 0 and 2"
+    });
+}
+
+if (
+    !Number.isInteger(maxTokens) ||
+    maxTokens < 1 ||
+    maxTokens > 4096
+) {
+    return res.status(400).json({
+        error: "Max tokens must be between 1 and 4096"
+    });
+}
+
+const reply = await generateResponse(
+    conversation.messages,
+    {
+        temperature,
+        maxTokens
+    }
+);
     conversation.messages.push({
     role: "assistant",
     content: reply
